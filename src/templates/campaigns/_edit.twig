@@ -1,0 +1,183 @@
+{% extends "_layouts/cp.twig" %}
+{% import "_includes/forms.twig" as forms %}
+{% set title = campaign.id ? ('Campaign: ' ~ (campaign.title ?: 'Untitled')) : 'New campaign'|t('herald') %}
+{% set selectedSubnavItem = 'campaigns' %}
+{% set crumbs = [
+    { label: 'Campaigns'|t('herald'), url: cpUrl('herald/campaigns') },
+    { label: title },
+] %}
+
+{% set listOptions = {} %}
+{% for list in lists %}
+    {% set listOptions = listOptions|merge({ (list.id|string): list.name ~ ' (' ~ list.handle ~ ')' }) %}
+{% endfor %}
+
+{% block content %}
+    <form method="post" accept-charset="UTF-8">
+        {{ csrfInput() }}
+        {{ actionInput('herald/campaigns/save') }}
+        {{ hiddenInput('id', campaign.id ?: '') }}
+
+        {{ forms.textField({
+            label: 'Title'|t('herald'),
+            instructions: 'Internal name.'|t('herald'),
+            id: 'title',
+            name: 'title',
+            value: campaign.title,
+            required: true,
+        }) }}
+
+        {{ forms.textField({
+            label: 'Subject'|t('herald'),
+            instructions: 'Twig allowed, e.g. `Hello {{ subscriber.firstName ?: \'there\' }}`.'|t('herald'),
+            id: 'subject',
+            name: 'subject',
+            value: campaign.subject,
+            required: true,
+        }) }}
+
+        {{ forms.textField({
+            label: 'Preheader'|t('herald'),
+            id: 'preheader',
+            name: 'preheader',
+            value: campaign.preheader,
+        }) }}
+
+        {{ forms.checkboxGroupField({
+            label: 'Lists'|t('herald'),
+            id: 'lists',
+            name: 'lists',
+            options: listOptions,
+            values: listIds,
+        }) }}
+
+        <div class="field">
+            <div class="heading"><label for="fromName">From name</label></div>
+            <div class="instructions"><p>Optional — leave blank to use Herald settings.</p></div>
+            <div class="input"><input class="text fullwidth" type="text" id="fromName" name="fromName" value="{{ campaign.fromName }}"></div>
+        </div>
+        <div class="field">
+            <div class="heading"><label for="fromEmail">From email</label></div>
+            <div class="input"><input class="text fullwidth" type="email" id="fromEmail" name="fromEmail" value="{{ campaign.fromEmail }}"></div>
+        </div>
+        <div class="field">
+            <div class="heading"><label for="replyToEmail">Reply-To email</label></div>
+            <div class="input"><input class="text fullwidth" type="email" id="replyToEmail" name="replyToEmail" value="{{ campaign.replyToEmail }}"></div>
+        </div>
+
+        {{ forms.textField({
+            label: 'Email template handle'|t('herald'),
+            instructions: 'Layout under `templates/herald/_emails/` (default: campaign).'|t('herald'),
+            id: 'templateHandle',
+            name: 'templateHandle',
+            value: campaign.templateHandle ?: 'campaign',
+        }) }}
+
+        {{ forms.textareaField({
+            label: 'Body'|t('herald'),
+            instructions: 'HTML/Twig. Available: campaign, subscriber, unsubscribeUrl, siteName, siteUrl.'|t('herald'),
+            id: 'bodyHtml',
+            name: 'bodyHtml',
+            value: campaign.bodyHtml,
+            rows: 16,
+        }) }}
+
+        {{ forms.textField({
+            label: 'Batch size'|t('herald'),
+            instructions: 'Recipients processed per queue job.'|t('herald'),
+            id: 'batchSize',
+            name: 'batchSize',
+            type: 'number',
+            value: campaign.batchSize ?: 50,
+        }) }}
+
+        {{ forms.textField({
+            label: 'Rate limit (per minute)'|t('herald'),
+            instructions: '0 disables throttling.'|t('herald'),
+            id: 'rateLimitPerMinute',
+            name: 'rateLimitPerMinute',
+            type: 'number',
+            value: campaign.rateLimitPerMinute ?: 0,
+        }) }}
+
+        {{ forms.textField({
+            label: 'Scheduled at'|t('herald'),
+            instructions: 'YYYY-MM-DD HH:MM:SS (leave blank to keep as draft).'|t('herald'),
+            id: 'scheduledAt',
+            name: 'scheduledAt',
+            value: campaign.scheduledAt,
+        }) }}
+
+        <div class="buttons">
+            <button type="submit" class="btn submit">Save</button>
+            {% if campaign.id %}
+                <button type="submit" name="sendNow" value="1" class="btn" onclick="return confirm('Send this campaign now?');">Save &amp; send now</button>
+            {% endif %}
+            <a class="btn" href="{{ cpUrl('herald/campaigns') }}">Back</a>
+        </div>
+    </form>
+
+    {% if campaign.id %}
+        <hr>
+
+        <div class="herald-campaign-actions">
+            <h2>Sending</h2>
+            <p>
+                Status: <strong>{{ campaign.status }}</strong> ·
+                Recipients: {{ stats.total }} · Sent: {{ stats.sent }} · Failed: {{ stats.failed }} · Queued: {{ stats.queued }}
+            </p>
+
+            <form method="post" action="{{ actionUrl('herald/campaigns/action', { id: campaign.id, action: 'test' }) }}" style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+                {{ csrfInput() }}
+                <input class="text" type="email" name="testEmail" placeholder="you@example.com" required>
+                <button type="submit" class="btn">Send test</button>
+            </form>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                {% for name, label, confirm in [
+                    ['send', 'Send now', 'Send this campaign now?'],
+                    ['pause', 'Pause', null],
+                    ['resume', 'Resume', null],
+                    ['cancel', 'Cancel campaign', 'Cancel this campaign?'],
+                    ['retry', 'Retry failed', null],
+                ] %}
+                    <form method="post" action="{{ actionUrl('herald/campaigns/action', { id: campaign.id, action: name }) }}"{% if confirm %} onsubmit="return confirm('{{ confirm }}');"{% endif %}>
+                        {{ csrfInput() }}
+                        <button type="submit" class="btn">{{ label }}</button>
+                    </form>
+                {% endfor %}
+                <form method="post" action="{{ actionUrl('herald/campaigns/action', { id: campaign.id, action: 'delete' }) }}" onsubmit="return confirm('Delete this campaign and its send log?');">
+                    {{ csrfInput() }}
+                    <button type="submit" class="btn delete">Delete</button>
+                </form>
+            </div>
+        </div>
+
+        {% if sends|length %}
+            <hr>
+            <h2>Send log (latest 100)</h2>
+            <table class="data fullwidth">
+                <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Attempts</th>
+                        <th>Sent at</th>
+                        <th>Error</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for send in sends %}
+                    <tr>
+                        <td>{{ send.email ?: '—' }}</td>
+                        <td>{{ send.status }}</td>
+                        <td>{{ send.attempts }}</td>
+                        <td>{{ send.sentAt ?: '—' }}</td>
+                        <td>{{ send.error ?: '' }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    {% endif %}
+{% endblock %}

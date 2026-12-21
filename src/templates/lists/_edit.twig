@@ -1,0 +1,71 @@
+{% extends "_layouts/cp.twig" %}
+{% import "_includes/forms.twig" as forms %}
+{% set title = list.id ? 'Edit list'|t('herald') : 'New list'|t('herald') %}
+{% set selectedSubnavItem = 'lists' %}
+{% set crumbs = [
+    { label: 'Mailing lists'|t('herald'), url: cpUrl('herald/lists') },
+    { label: title },
+] %}
+
+{% block content %}
+    <form method="post" accept-charset="UTF-8">
+        {{ csrfInput() }}
+        {{ actionInput('herald/lists/save') }}
+        {{ hiddenInput('id', list.id ?: '') }}
+
+        {{ forms.textField({
+            label: 'Name'|t('herald'),
+            id: 'name',
+            name: 'name',
+            value: list.name,
+            required: true,
+        }) }}
+
+        {{ forms.textField({
+            label: 'Handle'|t('herald'),
+            instructions: 'Lowercase letters, numbers, dashes and underscores.'|t('herald'),
+            id: 'handle',
+            name: 'handle',
+            value: list.handle,
+            required: true,
+        }) }}
+
+        {{ forms.textareaField({
+            label: 'Description'|t('herald'),
+            id: 'description',
+            name: 'description',
+            value: list.description,
+            rows: 3,
+        }) }}
+
+        {{ forms.textField({
+            label: 'Default From name'|t('herald'),
+            id: 'defaultFromName',
+            name: 'defaultFromName',
+            value: list.defaultFromName,
+        }) }}
+
+        {{ forms.textField({
+            label: 'Default From email'|t('herald'),
+            id: 'defaultFromEmail',
+            name: 'defaultFromEmail',
+            type: 'email',
+            value: list.defaultFromEmail,
+        }) }}
+
+        <div class="buttons">
+            <button type="submit" class="btn submit">Save</button>
+            <a class="btn" href="{{ cpUrl('herald/lists') }}">Cancel</a>
+        </div>
+    </form>
+
+    {% if list.id %}
+        <hr>
+        <form method="post" onsubmit="return confirm('Delete this list? Memberships will be removed; subscribers are kept.');">
+            {{ csrfInput() }}
+            {{ actionInput('herald/lists/delete') }}
+            {{ hiddenInput('id', list.id) }}
+            <button type="submit" class="btn delete">Delete list</button>
+        </form>
+    {% endif %}
+{% endblock %}

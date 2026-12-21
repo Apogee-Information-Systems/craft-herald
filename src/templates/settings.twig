@@ -1,0 +1,105 @@
+{% import "_includes/forms.twig" as forms %}
+
+{{ forms.textField({
+    label: 'Default From name'|t('herald'),
+    instructions: 'Leave blank to use Craft’s system email settings.'|t('herald'),
+    id: 'defaultFromName',
+    name: 'defaultFromName',
+    value: settings.defaultFromName,
+    errors: settings.getErrors('defaultFromName'),
+}) }}
+
+{{ forms.textField({
+    label: 'Default From email'|t('herald'),
+    instructions: 'Leave blank to use Craft’s system email settings.'|t('herald'),
+    id: 'defaultFromEmail',
+    name: 'defaultFromEmail',
+    type: 'email',
+    value: settings.defaultFromEmail,
+    errors: settings.getErrors('defaultFromEmail'),
+}) }}
+
+{{ forms.textField({
+    label: 'Default Reply-To email'|t('herald'),
+    id: 'defaultReplyToEmail',
+    name: 'defaultReplyToEmail',
+    type: 'email',
+    value: settings.defaultReplyToEmail,
+    errors: settings.getErrors('defaultReplyToEmail'),
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Double opt-in'|t('herald'),
+    instructions: 'Require new subscribers to confirm their email address.'|t('herald'),
+    id: 'doubleOptIn',
+    name: 'doubleOptIn',
+    on: settings.doubleOptIn,
+}) }}
+
+{{ forms.textField({
+    label: 'Confirmation link lifetime (hours)'|t('herald'),
+    id: 'confirmationExpiryHours',
+    name: 'confirmationExpiryHours',
+    type: 'number',
+    value: settings.confirmationExpiryHours,
+    errors: settings.getErrors('confirmationExpiryHours'),
+}) }}
+
+{{ forms.textField({
+    label: 'Signups per minute'|t('herald'),
+    instructions: 'Per-IP rate limit. 0 disables the limit.'|t('herald'),
+    id: 'signupsPerMinute',
+    name: 'signupsPerMinute',
+    type: 'number',
+    value: settings.signupsPerMinute,
+    errors: settings.getErrors('signupsPerMinute'),
+}) }}
+
+{{ forms.textField({
+    label: 'Confirmation email subject'|t('herald'),
+    instructions: 'Available tokens: {siteName}'|t('herald'),
+    id: 'confirmationSubject',
+    name: 'confirmationSubject',
+    value: settings.confirmationSubject,
+    errors: settings.getErrors('confirmationSubject'),
+}) }}
+
+{{ forms.textareaField({
+    label: 'Confirmation email body (plain text)'|t('herald'),
+    instructions: 'Available tokens: {lists}, {siteName}, {link}, {hours}'|t('herald'),
+    id: 'confirmationBody',
+    name: 'confirmationBody',
+    value: settings.confirmationBody,
+    rows: 8,
+}) }}
+
+{{ forms.textField({
+    label: 'Confirmation page template'|t('herald'),
+    instructions: 'Site template path rendered with state, lists and code variables.'|t('herald'),
+    id: 'confirmationTemplate',
+    name: 'confirmationTemplate',
+    value: settings.confirmationTemplate,
+}) }}
+
+{{ forms.textField({
+    label: 'Unsubscribe page template'|t('herald'),
+    id: 'unsubscribeTemplate',
+    name: 'unsubscribeTemplate',
+    value: settings.unsubscribeTemplate,
+}) }}
+
+{{ forms.textField({
+    label: 'List-Id header value'|t('herald'),
+    instructions: 'Leave blank to use newsletter.{site host}.'|t('herald'),
+    id: 'listId',
+    name: 'listId',
+    value: settings.listId,
+}) }}
+
+{{ forms.textField({
+    label: 'Webhook signing key'|t('herald'),
+    instructions: 'Reserved for future bounce/complaint webhooks.'|t('herald'),
+    id: 'webhookKey',
+    name: 'webhookKey',
+    value: settings.webhookKey,
+}) }}

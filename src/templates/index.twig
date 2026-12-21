@@ -1,0 +1,56 @@
+{% extends "_layouts/cp.twig" %}
+{% import "_includes/forms.twig" as forms %}
+{% set title = "Herald"|t('herald') %}
+{% set selectedSubnavItem = 'dashboard' %}
+
+{% set stats = craft.herald.stats() %}
+
+{% block content %}
+    <div class="herald-dashboard">
+        <div class="herald-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:28px">
+            <div class="cs-card" style="padding:16px">
+                <div class="cs-card-heading">Active</div>
+                <div style="font-size:28px;font-weight:600">{{ stats.active }}</div>
+            </div>
+            <div class="cs-card" style="padding:16px">
+                <div class="cs-card-heading">Pending</div>
+                <div style="font-size:28px;font-weight:600">{{ stats.pending }}</div>
+            </div>
+            <div class="cs-card" style="padding:16px">
+                <div class="cs-card-heading">Unsubscribed</div>
+                <div style="font-size:28px;font-weight:600">{{ stats.unsubscribed }}</div>
+            </div>
+            <div class="cs-card" style="padding:16px">
+                <div class="cs-card-heading">Bounced</div>
+                <div style="font-size:28px;font-weight:600">{{ stats.bounced }}</div>
+            </div>
+        </div>
+
+        <h2>Recent campaigns</h2>
+        {% set campaigns = craft.herald.campaigns(10) %}
+        {% if campaigns|length %}
+            <table class="data fullwidth">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+                        <th>Showing</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for campaign in campaigns %}
+                    <tr>
+                        <td><a href="{{ cpUrl('herald/campaigns/' ~ campaign.id) }}">{{ campaign.title }}</a></td>
+                        <td>{{ campaign.subject }}</td>
+                        <td>{{ campaign.status }}</td>
+                        <td>{{ campaign.sentCount }}/{{ campaign.totalRecipients }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No campaigns yet. <a href="{{ cpUrl('herald/campaigns/new') }}">Create the first one</a>.</p>
+        {% endif %}
+    </div>
+{% endblock %}

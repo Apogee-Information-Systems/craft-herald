@@ -1,0 +1,45 @@
+{
+    "name": "apogee/craft-herald",
+    "description": "Newsletter subscriptions, double opt-in and campaign sending for Craft CMS 5",
+    "type": "craft-plugin",
+    "license": "MIT",
+    "keywords": [
+        "craft",
+        "craftcms",
+        "craft-plugin",
+        "newsletter",
+        "email",
+        "double-opt-in",
+        "campaigns"
+    ],
+    "authors": [
+        {
+            "name": "Apogee",
+            "homepage": "https://apogee.gr"
+        }
+    ],
+    "support": {
+        "email": "info@apogee.gr",
+        "issues": "https://github.com/Apogee-Information-Systems/craft-herald/issues",
+        "source": "https://github.com/Apogee-Information-Systems/craft-herald",
+        "docs": "https://github.com/Apogee-Information-Systems/craft-herald/blob/main/README.md"
+    },
+    "require": {
+        "php": ">=8.2",
+        "craftcms/cms": "^5.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Apogee\\Herald\\": "src/"
+        }
+    },
+    "extra": {
+        "handle": "herald",
+        "name": "Herald",
+        "description": "Newsletter subscriptions, double opt-in and campaign sending for Craft CMS 5",
+        "developer": "Apogee",
+        "developerUrl": "https://apogee.gr",
+        "documentationUrl": "https://github.com/Apogee-Information-Systems/craft-herald/blob/main/README.md",
+        "class": "Apogee\\Herald\\Plugin"
+    }
+}

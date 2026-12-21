@@ -1,0 +1,36 @@
+{% extends "_layouts/cp.twig" %}
+{% set title = 'Mailing lists'|t('herald') %}
+{% set selectedSubnavItem = 'lists' %}
+
+{% block actionButton %}
+    <a class="btn submit add icon" href="{{ cpUrl('herald/lists/edit') }}">New list</a>
+{% endblock %}
+
+{% block content %}
+    {% if lists|length %}
+        <table class="data fullwidth">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Handle</th>
+                    <th>Active members</th>
+                    <th>From</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for list in lists %}
+                <tr>
+                    <td><a href="{{ cpUrl('herald/lists/' ~ list.id) }}">{{ list.name }}</a></td>
+                    <td><code>{{ list.handle }}</code></td>
+                    <td>{{ counts[list.id] ?? 0 }}</td>
+                    <td>{{ list.defaultFromEmail ?: '—' }}</td>
+                    <td><a href="{{ cpUrl('herald/lists/' ~ list.id) }}">Edit</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No lists yet. <a href="{{ cpUrl('herald/lists/edit') }}">Create one</a>.</p>
+    {% endif %}
+{% endblock %}

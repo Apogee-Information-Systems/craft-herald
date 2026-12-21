@@ -1,0 +1,12 @@
+{% extends '_layouts/elementindex.twig' %}
+{% set title = 'Subscribers'|t('herald') %}
+{% set elementType = 'Apogee\\Herald\\elements\\Subscriber' %}
+{% set selectedSubnavItem = 'subscribers' %}
+
+{% block actionButton %}
+    {{ tag('a', {
+        class: 'btn submit add icon',
+        href: cpUrl('herald/subscribers/new'),
+        text: 'New subscriber'|t('herald'),
+    }) }}
+{% endblock %}

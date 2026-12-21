@@ -1,0 +1,41 @@
+{% extends "_layouts/cp.twig" %}
+{% set title = 'Campaigns'|t('herald') %}
+{% set selectedSubnavItem = 'campaigns' %}
+
+{% block actionButton %}
+    <a class="btn submit add icon" href="{{ cpUrl('herald/campaigns/new') }}">New campaign</a>
+{% endblock %}
+
+{% block content %}
+    {% if campaigns|length %}
+        <table class="data fullwidth">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Recipients</th>
+                    <th>Sent</th>
+                    <th>Failed</th>
+                    <th>Scheduled</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for campaign in campaigns %}
+                {% set s = stats[campaign.id] ?? {} %}
+                <tr>
+                    <td><a href="{{ cpUrl('herald/campaigns/' ~ campaign.id) }}">{{ campaign.title ?: 'Untitled' }}</a></td>
+                    <td>{{ campaign.subject }}</td>
+                    <td>{{ campaign.status }}</td>
+                    <td>{{ s.total ?? campaign.totalRecipients }}</td>
+                    <td>{{ s.sent ?? campaign.sentCount }}</td>
+                    <td>{{ s.failed ?? campaign.failedCount }}</td>
+                    <td>{{ campaign.scheduledAt ?: '—' }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No campaigns yet. <a href="{{ cpUrl('herald/campaigns/new') }}">Create the first one</a>.</p>
+    {% endif %}
+{% endblock %}

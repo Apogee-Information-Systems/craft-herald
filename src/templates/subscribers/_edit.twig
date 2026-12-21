@@ -1,0 +1,78 @@
+{% extends "_layouts/cp.twig" %}
+{% import "_includes/forms.twig" as forms %}
+{% set title = subscriber.id ? 'Edit subscriber'|t('herald') : 'New subscriber'|t('herald') %}
+{% set selectedSubnavItem = 'subscribers' %}
+{% set crumbs = [
+    { label: 'Subscribers'|t('herald'), url: cpUrl('herald/subscribers') },
+    { label: title },
+] %}
+
+{% set statusOptions = [] %}
+{% for handle, info in statuses %}
+    {% set statusOptions = statusOptions|merge([{ label: info.label, value: handle }]) %}
+{% endfor %}
+
+{% block content %}
+    <form method="post" accept-charset="UTF-8">
+        {{ csrfInput() }}
+        {{ actionInput('herald/subscribers/save') }}
+        {{ hiddenInput('id', subscriber.id ?: '') }}
+
+        {{ forms.textField({
+            label: 'Email'|t('herald'),
+            id: 'email',
+            name: 'email',
+            type: 'email',
+            value: subscriber.email,
+            required: true,
+            errors: subscriber.getErrors('email'),
+        }) }}
+
+        {{ forms.textField({
+            label: 'First name'|t('herald'),
+            id: 'firstName',
+            name: 'firstName',
+            value: subscriber.firstName,
+            errors: subscriber.getErrors('firstName'),
+        }) }}
+
+        {{ forms.textField({
+            label: 'Last name'|t('herald'),
+            id: 'lastName',
+            name: 'lastName',
+            value: subscriber.lastName,
+            errors: subscriber.getErrors('lastName'),
+        }) }}
+
+        {{ forms.selectField({
+            label: 'Status'|t('herald'),
+            id: 'status',
+            name: 'status',
+            options: statusOptions,
+            value: subscriber.status,
+        }) }}
+
+        {% if lists|length %}
+            <div class="field">
+                <div class="heading"><label>Lists</label></div>
+                <div class="instructions"><p>{{ lists|join(', ') }}</p></div>
+            </div>
+        {% endif %}
+
+        <div class="buttons">
+            <button type="submit" class="btn submit">Save</button>
+            <a class="btn" href="{{ cpUrl('herald/subscribers') }}">Cancel</a>
+        </div>
+    </form>
+
+    {% if subscriber.id %}
+        <hr>
+        <form method="post"
+              onsubmit="return confirm('Delete this subscriber?');">
+            {{ csrfInput() }}
+            {{ actionInput('herald/subscribers/delete') }}
+            {{ hiddenInput('id', subscriber.id) }}
+            <button type="submit" class="btn delete">Delete subscriber</button>
+        </form>
+    {% endif %}
+{% endblock %}
