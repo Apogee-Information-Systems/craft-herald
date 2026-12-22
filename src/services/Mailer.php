@@ -62,7 +62,7 @@ class Mailer extends Component
         $plugin = Plugin::getInstance();
         $view = Craft::$app->getView();
         $siteName = (string)Craft::$app->getSystemName();
-        $unsubscribeUrl = $plugin->tokens->unsubscribeUrl($subscriber->id, $tokenListId);
+        $unsubscribeUrl = $plugin->tokens->unsubscribeUrl((int)($subscriber->id ?? 0), $tokenListId);
 
         $vars = [
             'campaign' => $campaign,
