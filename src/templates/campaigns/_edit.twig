@@ -67,7 +67,7 @@
 
         {{ forms.textField({
             label: 'Email template handle'|t('herald'),
-            instructions: 'Layout under `templates/herald/_emails/` (default: campaign).'|t('herald'),
+            instructions: 'Layout under `templates/herald/_emails/` (default: campaign). Override it in your site templates, e.g. `templates/herald/_emails/campaign.twig`.'|t('herald'),
             id: 'templateHandle',
             name: 'templateHandle',
             value: campaign.templateHandle ?: 'campaign',
@@ -75,7 +75,7 @@
 
         {{ forms.textareaField({
             label: 'Body'|t('herald'),
-            instructions: 'HTML/Twig. Available: campaign, subscriber, unsubscribeUrl, siteName, siteUrl.'|t('herald'),
+            instructions: 'HTML/Twig. Available: campaign, subscriber, unsubscribeUrl, siteName, siteUrl. The footer with the unsubscribe link is added by the layout automatically — do not add a second one.'|t('herald'),
             id: 'bodyHtml',
             name: 'bodyHtml',
             value: campaign.bodyHtml,
