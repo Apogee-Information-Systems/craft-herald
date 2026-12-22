@@ -21,7 +21,7 @@ class Mailer extends Component
         $plugin = Plugin::getInstance();
         $settings = $plugin->getSettings();
         $siteName = (string)Craft::$app->getSystemName();
-        $unsubscribeUrl = $plugin->tokens->unsubscribeUrl($subscriber->id, 0);
+        $unsubscribeUrl = $plugin->tokens->unsubscribeUrl((int)($subscriber->id ?? 0), 0);
         $listsText = implode(', ', $lists);
 
         $bodyText = strtr($settings->confirmationBody, [
